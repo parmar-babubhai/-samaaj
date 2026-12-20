@@ -1,8 +1,0 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.parmar_babubhai.twa",
-        "sha256_cert_fingerprints": ["50:60:7B:FD:38:1C:FB:1B:8D:89:FF:BF:70:4B:52:39:D3:3B:B9:E0:57:81:E7:5D:00:4A:6F:04:52:00:A5:88"]
-      }
-    }]
