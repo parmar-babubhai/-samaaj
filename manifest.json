@@ -1,3 +1,5 @@
+json
+13 લાઇન
 {
   "name": "સમસ્ત સતવારા સમાજ",
   "short_name": "સતવારા સમાજ",
@@ -7,7 +9,5 @@
   "theme_color": "#c2410c",
   "orientation": "portrait",
   "icons": [
-    { "src": "1797791315764",png "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "1797791315764",png "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
-  ]
-}
+    { "src": "1797791315764.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "1797791315764.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
