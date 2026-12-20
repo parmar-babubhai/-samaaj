@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>સમસ્ત સતવારા સમાજ — શ્રી સિદ્ધનાથ મહાદેવ</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#c2410c" />
+  <style>
+    :root { --primary: #c2410c; --bg: #fff8f2; --card: #ffffff; --text: #1f2937; --scale: 1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); font-size: calc(16px * var(--scale)); }
+    header { background: var(--primary); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 10; }
+    .hdr-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title { font-size: 1.15em; font-weight: 700; }
+    .toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    button, input, select, textarea { font-size: 0.95em; padding: 8px 10px; border-radius: 8px; border: 1px solid #d1d5db; }
+    button { background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button.sec { background: #374151; }
+    button.light { background: #fff; color: var(--primary); border: 1px solid #fed7aa; }
+    nav { display: flex; overflow-x: auto; gap: 6px; padding: 10px 12px; background: #ffedd5; border-bottom: 1px solid #fdba74; }
+    nav button { white-space: nowrap; background: #fff; color: #9a3412; border: 1px solid #fb923c; }
+    nav button.active { background: var(--primary); color: #fff; }
+    main { max-width: 960px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .item { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; background: #fafafa; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #ffedd5; color: #9a3412; font-size: 0.8em; font-weight: 600; }
+    .hidden { display: none; }
+    @media print { nav, .toolbar, .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-top">
+      <div class="title">🙏 સમસ્ત સતવારા સમાજ • શ્રી સિદ્ધનાથ મહાદેવ</div>
+      <div class="no-print">
+        <span class="badge" id="modeBadge">Local / Backend Ready</span>
+      </div>
+    </div>
+    <div class="toolbar no-print">
+      <button class="light" onclick="toggleText()">અક્ષર મોટા/નાના</button>
+      <button class="light" onclick="window.print()">પ્રિન્ટ</button>
+      <button class="light" onclick="exportJSON()">JSON બેકઅપ</button>
+      <button class="light" onclick="openTab('admin')">એડમિન / બેકએન્ડ</button>
+    </div>
+  </header>
+
+  <nav id="tabs" class="no-print">
+    <button class="active" onclick="openTab('members', this)">સભ્ય નોંધણી</button>
+    <button onclick="openTab('directory', this)">ડિરેક્ટરી</button>
+    <button onclick="openTab('grievances', this)">ફરિયાદ &amp; સૂચન</button>
+    <button onclick="openTab('finance', this)">માસિક હિસાબ</button>
+    <button onclick="openTab('admissions', this)">વાડી / હોસ્ટેલ</button>
+    <button onclick="openTab('election', this)">ચૂંટણી</button>
+    <button onclick="openTab('education', this)">શિક્ષણ &amp; તાલીમ</button>
+  </nav>
+
+  <main>
+    <section id="tab-members" class="card">
+      <h2>સભ્ય નોંધણી (OTP વેરિફિકેશન સાથે)</h2>
+      <div class="grid">
+        <input id="mName" placeholder="પૂરું નામ" />
+        <input id="mMobile" placeholder="મોબાઈલ નંબર (10 અંક)" />
+        <input id="mCity" placeholder="ગામ / શહેર / જિલ્લો" />
+        <input id="mRole" placeholder="વ્યવસાય / શિક્ષણ / ડોક્ટર" />
+        <input id="mPhoto" type="file" accept="image/*" />
+      </div>
+      <div class="row">
+        <button onclick="sendOTP()">OTP મોકલો</button>
+        <input id="mOtpInput" placeholder="OTP દાખલ કરો" style="max-width:160px" />
+        <button onclick="registerMember()">નોંધણી સાચવો</button>
+      </div>
+      <p id="otpStatus" class="badge hidden"></p>
+      <div id="memberList" class="grid" style="margin-top:12px"></div>
+    </section>
+
+    <section id="tab-directory" class="card hidden">
+      <h2>ઓલ-ઇન્ડિયા સમાજ ડિરેક્ટરી</h2>
+      <div class="row">
+        <select id="dType">
+          <option>પ્રમુખ / મંડળ</option>
+          <option>વાડી / બોર્ડિંગ / હોસ્ટેલ</option>
+          <option>શિક્ષક / ડોક્ટર / પ્રતિભા</option>
+        </select>
+        <input id="dTitle" placeholder="નામ / સંસ્થા" />
+        <input id="dPhone" placeholder="ફોન નંબર" />
+        <button onclick="addDirectory()">નવી એન્ટ્રી ઉમેરો</button>
+      </div>
+      <div id="dirList" class="grid" style="margin-top:12px"></div>
+    </section>
+
+    <section id="tab-grievances" class="card hidden">
+      <h2>ફરિયાદ ટ્રેકિંગ અને સૂચનો</h2>
+      <div class="row">
+        <input id="gSubject" placeholder="વિષય" />
+        <input id="gDesc" placeholder="વિગત / સૂચન" style="flex:1;min-width:220px" />
+        <button onclick="addGrievance()">સબમિટ કરો</button>
+      </div>
+      <div id="gList" style="margin-top:12px"></div>
+    </section>
+
+    <section id="tab-finance" class="card hidden">
+      <h2>માસિક નાણાકીય પારદર્શિતા</h2>
+      <div class="row">
+        <input id="fTitle" placeholder="આવક/ખર્ચ વિગત" />
+        <input id="fAmt" type="number" placeholder="રકમ (₹)" />
+        <select id="fType"><option value="આવક">આવક</option><option value="ખર્ચ">ખર્ચ</option></select>
+        <button onclick="addFinance()">ઉમેરો</button>
+      </div>
+      <p id="fSummary" style="font-weight:700;margin-top:10px"></p>
+      <div id="fList"></div>
+    </section>
+
+    <section id="tab-admissions" class="card hidden">
+      <h2>વાડી, બોર્ડિંગ અને હોસ્ટેલ પ્રવેશ અરજી</h2>
+      <div class="row">
+        <input id="aName" placeholder="વિદ્યાર્થી / અરજદારનું નામ" />
+        <input id="aFacility" placeholder="હોસ્ટેલ / બોર્ડિંગ / વાડી નામ" />
+        <button onclick="addAdmission()">અરજી નોંધો</button>
+      </div>
+      <div id="aList" style="margin-top:12px"></div>
+    </section>
+
+    <section id="tab-election" class="card hidden">
+      <h2>ચૂંટણી મતદાન અને ઓટોમેટેડ ગણતરી</h2>
+      <div class="row">
+        <input id="voterId" placeholder="સભ્ય ID / મોબાઈલ" />
+        <select id="candidate">
+          <option>ઉમેદવાર A (પ્રમુખ પદ)</option>
+          <option>ઉમેદવાર B (પ્રમુખ પદ)</option>
+          <option>ઉમેદવાર C (મંત્રી પદ)</option>
+        </select>
+        <button onclick="castVote()">મત આપો</button>
+      </div>
+      <div id="voteResults" style="margin-top:12px"></div>
+    </section>
+
+    <section id="tab-education" class="card hidden">
+      <h2>શિક્ષણ, કારકિર્દી અને કૌશલ્ય તાલીમ</h2>
+      <div class="grid">
+        <div class="item"><b>સ્કોલરશિપ માર્ગદર્શન</b><p>ધોરણ 10-12 અને કોલેજ વિદ્યાર્થીઓ માટે સહાય માહિતી.</p></div>
+        <div class="item"><b>સ્પર્ધાત્મક પરીક્ષા</b><p>GPSС, પોલીસ, શિક્ષક અને સરકારી ભરતી તૈયારી.</p></div>
+        <div class="item"><b>કૌશલ્ય તાલીમ</b><p>ડિજિટલ, ટેકનિકલ અને ગૃહ ઉદ્યોગ માર્ગદર્શન.</p></div>
+      </div>
+    </section>
+
+    <section id="tab-admin" class="card hidden">
+      <h2>સિંગલ-એડમિન કંટ્રોલ અને Backend URL</h2>
+      <div class="row">
+        <input id="adminPin" type="password" placeholder="એડમિન PIN (ડિફોલ્ટ: 2026)" />
+        <button onclick="unlockAdmin()">અનલોક</button>
+      </div>
+      <div id="adminPanel" class="hidden" style="margin-top:12px">
+        <input id="backendUrl" placeholder="Firebase / Supabase URL" style="width:100%" />
+        <div class="row">
+          <button onclick="saveBackend()">Backend URL સેવ કરો</button>
+          <button class="sec" onclick="clearAll()">લોકલ ડેટા રીસેટ</button>
+        </div>
+        <p style="font-size:0.9em;color:#4b5563">નોંધ: પ્રોડક્શનમાં Firebase Security Rules અને Supabase RLS પોલિસી સક્રિય રાખવી.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DB_KEY = 'satvara_samaj_db_v1';
+    let generatedOTP = null;
+    const defaultDB = {
+      backendUrl: '',
+      members: [],
+      directory: [
+        { type: 'વાડી / બોર્ડિંગ / હોસ્ટેલ', title: 'શ્રી સિદ્ધનાથ સમાજ વાડી', phone: '8000027171' }
+      ],
+      grievances: [],
+      finance: [],
+      admissions: [],
+      votes: {}
+    };
+    let db = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || structuredClone(defaultDB);
+
+    function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(db)); renderAll(); }
+    function openTab(name, btn) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+    function toggleText() {
+      const cur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scale')) || 1;
+      document.documentElement.style.setProperty('--scale', cur >= 1.2 ? 1 : (cur + 0.1).toFixed(2));
+    }
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'satvara-samaj-backup.json';
+      a.click();
+    }
+    function sendOTP() {
+      generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
+      const el = document.getElementById('otpStatus');
+      el.textContent = 'ડેમો OTP: ' + generatedOTP;
+      el.classList.remove('hidden');
+    }
+    function registerMember() {
+      const name = mName.value.trim(), mobile = mMobile.value.trim();
+      if (!name || !mobile) return alert('નામ અને મોબાઈલ જરૂરી છે.');
+      if (generatedOTP && mOtpInput.value.trim() !== generatedOTP) return alert('OTP ખોટો છે.');
+      const file = mPhoto.files[0];
+      const finish = (photoData) => {
+        db.members.push({ name, mobile, city: mCity.value, role: mRole.value, photo: photoData || '' });
+        mName.value = mMobile.value = mCity.value = mRole.value = mOtpInput.value = '';
+        generatedOTP = null;
+        saveDB();
+      };
+      if (file) { const r = new FileReader(); r.onload = () => finish(r.result); r.readAsDataURL(file); }
+      else finish('');
+    }
+    function addDirectory() {
+      if (!dTitle.value.trim()) return;
+      db.directory.push({ type: dType.value, title: dTitle.value, phone: dPhone.value });
+      dTitle.value = dPhone.value = '';
+      saveDB();
+    }
+    function addGrievance() {
+      if (!gSubject.value.trim()) return;
+      db.grievances.push({ id: 'GRV-' + (db.grievances.length + 1), subject: gSubject.value, desc: gDesc.value, status: 'પ્રક્રિયામાં (માસિક SMS અપડેટ)' });
+      gSubject.value = gDesc.value = '';
+      saveDB();
+    }
+    function addFinance() {
+      const amt = Number(fAmt.value);
+      if (!fTitle.value.trim() || !amt) return;
+      db.finance.push({ title: fTitle.value, amt, type: fType.value });
+      fTitle.value = fAmt.value = '';
+      saveDB();
+    }
+    function addAdmission() {
+      if (!aName.value.trim()) return;
+      db.admissions.push({ name: aName.value, facility: aFacility.value, status: 'ચકાસણી હેઠળ' });
+      aName.value = aFacility.value = '';
+      saveDB();
+    }
+    function castVote() {
+      const id = voterId.value.trim();
+      if (!id) return alert('સભ્ય ID / મોબાઈલ જરૂરી છે.');
+      if (db.votes[id]) return alert('આ ID પરથી મત નોંધાઈ ગયો છે.');
+      db.votes[id] = candidate.value;
+      voterId.value = '';
+      saveDB();
+    }
+    function unlockAdmin() {
+      if (adminPin.value === '2026') {
+        adminPanel.classList.remove('hidden');
+        backendUrl.value = db.backendUrl || '';
+      } else alert('ખોટો PIN.');
+    }
+    function saveBackend() { db.backendUrl = backendUrl.value.trim(); saveDB(); alert('Backend URL સેવ થયું.'); }
+    function clearAll() { if (confirm('બધો લોકલ ડેટા ભૂંસવો છે?')) { db = structuredClone(defaultDB); saveDB(); } }
+
+    function renderAll() {
+      modeBadge.textContent = db.backendUrl ? 'Backend Linked' : 'Local Mode';
+      memberList.innerHTML = db.members.map(m => `<div class="item">${m.photo ? `<img src="${m.photo}" style="width:64px;height:64px;object-fit:cover;border-radius:8px">` : ''}<div><b>${m.name}</b> (${m.city || ''})</div><div>${m.role || ''}</div><div class="row"><a href="tel:${m.mobile}">📞 કોલ</a> <a href="sms:${m.mobile}">✉️ SMS</a></div></div>`).join('');
+      dirList.innerHTML = db.directory.map(d => `<div class="item"><span class="badge">${d.type}</span><div><b>${d.title}</b></div><div>${d.phone || ''}</div>${d.phone ? `<div class="row"><a href="tel:${d.phone}">📞 કોલ</a> <a href="sms:${d.phone}">✉️ SMS</a></div>` : ''}</div>`).join('');
+      gList.innerHTML = db.grievances.map(g => `<div class="item"><b>${g.id}: ${g.subject}</b> — <span class="badge">${g.status}</span><p>${g.desc}</p></div>`).join('');
+      let inc = 0, exp = 0;
+      fList.innerHTML = db.finance.map(f => { f.type === 'આવક' ? inc += f.amt : exp += f.amt; return `<div class="item">${f.type}: <b>${f.title}</b> — ₹${f.amt}</div>`; }).join('');
+      fSummary.textContent = `કુલ આવક: ₹${inc} | કુલ ખર્ચ: ₹${exp} | બાકી: ₹${inc - exp}`;
+      aList.innerHTML = db.admissions.map(a => `<div class="item"><b>${a.name}</b> — ${a.facility} (<span class="badge">${a.status}</span>)</div>`).join('');
+      const tally = {};
+      Object.values(db.votes).forEach(v => tally[v] = (tally[v] || 0) + 1);
+      voteResults.innerHTML = Object.entries(tally).map(([k, v]) => `<div class="item">${k}: <b>${v} મત</b></div>`).join('') || 'હજુ કોઈ મત નોંધાયો નથી.';
+    }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+    renderAll();
+  </script>
+</body>
+</html>
